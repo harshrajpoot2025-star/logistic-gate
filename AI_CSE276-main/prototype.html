@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lost on a 600-Acre Campus</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root { --bg:#f5f6f8; --surface:#ffffff; --ink:#111827; --ink2:#374151; --muted:#6b7280; --line:#e5e7eb;
+          --brand:#1e3a8a; --brand-ink:#ffffff; --ok:#166534; --okbg:#dcfce7; --bad:#991b1b; --badbg:#fee2e2;
+          --warn:#92400e; --warnbg:#fef3c7; --info:#1e40af; --infobg:#dbeafe; --radius:10px; }
+  :root { box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+  *, *::before, *::after { box-sizing:inherit; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--ink);
+         font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+  [hidden] { display:none !important; }
+
+  /* Top bar */
+  .topbar { background:var(--surface); border-bottom:1px solid var(--line); }
+  .topbar-in { max-width:960px; margin:0 auto; padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .logo { width:36px; height:36px; border-radius:8px; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.95rem; }
+  .brand h1 { margin:0; font-size:1.05rem; font-weight:650; letter-spacing:-.01em; }
+  .brand p { margin:0; font-size:.8rem; color:var(--muted); }
+  .tag { font-size:.75rem; color:var(--brand); background:var(--infobg); padding:4px 10px; border-radius:999px; font-weight:600; }
+
+  .wrap { max-width:960px; margin:0 auto; padding:20px 20px 40px; }
+
+  /* Stats */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .stat { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; }
+  .stat span { display:block; font-size:.78rem; color:var(--muted); font-weight:500; }
+  .stat b { display:block; font-size:1.5rem; font-weight:650; margin-top:2px; }
+  .progress { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin-top:12px; }
+  .progress-top { display:flex; justify-content:space-between; font-size:.85rem; color:var(--ink2); }
+  .progress-top b { color:var(--ink); }
+  .bar { height:6px; background:#e5e7eb; border-radius:999px; overflow:hidden; margin-top:10px; }
+  .bar i { display:block; height:100%; width:0; background:var(--brand); border-radius:999px; transition:width .5s ease; }
+
+  /* Tabs */
+  .tabs { display:flex; gap:24px; border-bottom:1px solid var(--line); margin-top:20px; overflow-x:auto; }
+  .tabs button { background:none; border:0; padding:10px 0; color:var(--muted); font-size:.95rem; font-weight:500; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px; white-space:nowrap; }
+  .tabs button:hover { color:var(--ink); }
+  .tabs button.on { color:var(--brand); border-bottom-color:var(--brand); font-weight:600; }
+
+  /* Layout */
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; align-items:start; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; }
+  .card.full { grid-column:1 / -1; }
+  .card h2 { margin:0 0 4px; font-size:1rem; font-weight:650; }
+  .card h3 { margin:22px 0 4px; font-size:.92rem; font-weight:650; color:var(--ink2); }
+  .note { color:var(--muted); font-size:.85rem; margin:2px 0 0; line-height:1.5; }
+  label { display:block; font-size:.82rem; font-weight:500; color:var(--ink2); margin:14px 0 6px; }
+  input, select, textarea { width:100%; padding:9px 11px; border:1px solid #d1d5db; border-radius:8px; font:inherit; font-size:.95rem; background:var(--surface); color:var(--ink); }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(30,58,138,.12); }
+  .btn { margin-top:16px; width:100%; padding:10px 14px; border:1px solid var(--brand); border-radius:8px; background:var(--brand); color:var(--brand-ink); font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; }
+  .btn:hover { background:#1e40af; }
+  .btn.ghost { background:var(--surface); color:var(--brand); border-color:#d1d5db; }
+  .btn.ghost:hover { background:#f9fafb; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .msg { margin-top:14px; font-size:.9rem; padding:0; }
+  .msg:not(:empty) { padding:10px 12px; border-radius:8px; }
+  .msg.ok { background:var(--okbg); color:var(--ok); }
+  .msg.bad { background:var(--badbg); color:var(--bad); }
+
+  /* Sticker */
+  .sticker { margin-top:18px; border:1px solid var(--line); border-radius:var(--radius); padding:18px; text-align:center; background:#fafafa; }
+  .sticker .t { font-size:.7rem; letter-spacing:.14em; font-weight:700; color:var(--muted); }
+  .sticker .perf { border-top:1px dashed #cbd5e1; margin:12px 0; }
+  #qr { margin:0 auto 10px; width:150px; height:150px; background:#fff; padding:6px; border:1px solid var(--line); border-radius:8px; }
+  #qr img, #qr canvas { display:block; margin:auto; }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:.82rem; word-break:break-all; color:var(--ink2); }
+  .drop-txt { font-size:.88rem; font-weight:600; margin-top:6px; }
+
+  /* Map */
+  .map { position:relative; height:250px; margin-top:12px; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+         background:#eef2ee linear-gradient(#e3e9e3 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg,#e3e9e3 1px, transparent 1px) 0 0 / 24px 24px; }
+  .road { position:absolute; background:#ffffff; border:1px solid #d6dcd6; }
+  .road.h { left:0; right:0; height:16px; top:52%; } .road.v { top:0; bottom:0; width:16px; left:44%; }
+  .pin { position:absolute; transform:translate(-50%,-100%); text-align:center; }
+  .pin .dot { width:30px; height:30px; border-radius:50% 50% 50% 0; transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.2); }
+  .pin .dot span { transform:rotate(45deg); font-weight:700; color:#fff; font-size:.8rem; }
+  .pin .lbl { margin-top:4px; font-size:.7rem; color:var(--ink2); background:#fff; border:1px solid var(--line); padding:1px 6px; border-radius:4px; white-space:nowrap; }
+  .pin.bounce .dot { animation:drop .5s ease; }
+  @keyframes drop { 0% { transform:rotate(-45deg) translateY(-18px); opacity:0; } 100% { transform:rotate(-45deg); opacity:1; } }
+
+  /* Lists */
+  .list { list-style:none; padding:0; margin:8px 0 0; font-size:.88rem; }
+  .list li { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .list li:last-child { border-bottom:0; }
+  .list time { color:var(--muted); white-space:nowrap; font-size:.78rem; }
+  .list .empty { color:var(--muted); justify-content:center; }
+
+  /* Table */
+  .search { margin:14px 0 12px; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; font-size:.76rem; text-transform:uppercase; letter-spacing:.04em; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:.75rem; font-weight:600; }
+  .p-Registered { background:var(--infobg); color:var(--info); }
+  .p-Found { background:var(--warnbg); color:var(--warn); }
+  .p-Claimed { background:var(--okbg); color:var(--ok); }
+  .csv { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:.78rem; margin-top:10px; background:#fafafa; resize:vertical; }
+
+  #toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%) translateY(8px); background:var(--ink); color:#fff; padding:9px 16px; border-radius:8px; font-size:.88rem; opacity:0; transition:all .2s ease; pointer-events:none; }
+  #toast.show { opacity:1; transform:translateX(-50%); }
+  .foot { text-align:center; color:var(--muted); font-size:.78rem; margin:32px 0 0; }
+
+  @media (max-width:720px) {
+    .grid { grid-template-columns:1fr; }
+    .stats { grid-template-columns:repeat(2,1fr); }
+    .tag { display:none; }
+  }
+  @media print {
+    body { background:#fff; }
+    body * { visibility:hidden; }
+    #printArea, #printArea * { visibility:visible; }
+    #printArea { position:absolute; left:0; top:0; width:100%; border:1px solid #000; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="logo">LF</div>
+      <div>
+        <h1>Lost on a 600-Acre Campus</h1>
+        <p>Campus Lost &amp; Found · Prototype</p>
+      </div>
+    </div>
+    <span class="tag">INT335 Project</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><span>Total registered</span><b id="sTotal">0</b></div>
+    <div class="stat"><span>Waiting for owner</span><b id="sOpen">0</b></div>
+    <div class="stat"><span>Found at drop points</span><b id="sFound">0</b></div>
+    <div class="stat"><span>Claimed</span><b id="sClaimed">0</b></div>
+  </div>
+  <div class="progress">
+    <div class="progress-top"><span>Recovery rate</span><b id="rate">0%</b></div>
+    <div class="bar"><i id="barFill"></i></div>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="desk" class="on">Desk</button>
+    <button data-tab="finder">Finder</button>
+    <button data-tab="claim">Claim</button>
+    <button data-tab="register">Register</button>
+  </nav>
+
+  <!-- DESK -->
+  <section id="desk" class="grid">
+    <div class="card">
+      <h2>Gate Tag Desk</h2>
+      <p class="note">Owner details stay at the desk. The sticker holds only the gadget ID, type and Drop Point.</p>
+      <label for="oName">Owner name</label>
+      <input id="oName">
+      <label for="oPhone">Phone number</label>
+      <input id="oPhone" inputmode="numeric" maxlength="10" placeholder="10 digits">
+      <label for="gType">Gadget type</label>
+      <select id="gType"><option>Smartphone</option><option>Power bank</option><option>Earbuds</option><option>Laptop</option><option>Other</option></select>
+      <label for="secret">Secret detail (needed to claim)</label>
+      <input id="secret">
+      <button class="btn" id="makeTag">Create sticker</button>
+      <div id="deskMsg" class="msg"></div>
+    </div>
+    <div class="card">
+      <h2>Sticker preview</h2>
+      <p class="note">Generated after registration. Print it and attach it to the gadget.</p>
+      <div id="printArea" class="sticker" hidden>
+        <div class="t">CAMPUS LOST &amp; FOUND</div>
+        <div class="perf"></div>
+        <div id="qr"></div>
+        <div id="stickerCode" class="code"></div>
+        <div id="stickerDrop" class="drop-txt"></div>
+      </div>
+      <div class="row2" id="stickerBtns" hidden>
+        <button class="btn ghost" id="printBtn">Print sticker</button>
+        <button class="btn ghost" id="newBtn">New entry</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINDER -->
+  <section id="finder" class="grid" hidden>
+    <div class="card">
+      <h2>Finder</h2>
+      <p class="note">Scan the QR with a phone camera, or paste the code printed under it.</p>
+      <label for="scanIn">Sticker code</label>
+      <input id="scanIn" placeholder="G-1001|Smartphone|Blue A">
+      <button class="btn" id="scanBtn">Find drop point</button>
+      <div id="finderMsg" class="msg"></div>
+      <div class="map" id="map"></div>
+      <p class="note" style="margin-top:8px;">Pins show the number of items waiting at each Drop Point.</p>
+    </div>
+    <div class="card">
+      <h2>Found without a sticker</h2>
+      <p class="note">Describe the item and choose the Drop Point where you left it.</p>
+      <label for="rType">Item type</label>
+      <select id="rType"><option>Smartphone</option><option>Power bank</option><option>Earbuds</option><option>Laptop</option><option>Other</option></select>
+      <label for="rDesc">Description (colour, case, stickers)</label>
+      <input id="rDesc" placeholder="e.g. black case, blue sticker">
+      <label for="rDrop">Drop Point</label>
+      <select id="rDrop"></select>
+      <button class="btn ghost" id="reportBtn">Submit report</button>
+      <div id="reportMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <!-- CLAIM -->
+  <section id="claim" class="grid" hidden>
+    <div class="card">
+      <h2>Owner claim</h2>
+      <p class="note">Enter the Gadget ID from your sticker and the secret detail you gave at the desk.</p>
+      <label for="cId">Gadget ID</label>
+      <input id="cId" placeholder="G-1001">
+      <label for="cSecret">Secret detail</label>
+      <input id="cSecret">
+      <button class="btn" id="claimBtn">Verify ownership</button>
+      <div id="claimMsg" class="msg"></div>
+    </div>
+    <div class="card">
+      <h2>Alerts</h2>
+      <p class="note">Items found and waiting for collection.</p>
+      <ul class="list" id="alerts"></ul>
+    </div>
+  </section>
+
+  <!-- REGISTER -->
+  <section id="register" class="card full" hidden>
+    <h2>Register</h2>
+    <p class="note">Phone numbers are masked. Owner names are not shown here.</p>
+    <div class="search"><input id="search" placeholder="Search by ID, type or status"></div>
+    <table>
+      <thead><tr><th>ID</th><th>Type</th><th>Phone</th><th>Drop Point</th><th>Status</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="row2" style="margin-top:14px;">
+      <button class="btn ghost" id="demoBtn">Load demo data</button>
+      <button class="btn ghost" id="clearBtn">Clear all</button>
+    </div>
+
+    <h3>Activity log</h3>
+    <ul class="list" id="log"></ul>
+
+    <h3>Found without a sticker</h3>
+    <ul class="list" id="reports"></ul>
+
+    <h3>Export</h3>
+    <p class="note">Generates CSV of registered gadgets. Phone numbers stay masked and names are excluded.</p>
+    <textarea id="csvOut" readonly rows="5" class="csv"></textarea>
+    <button class="btn ghost" id="csvBtn">Generate CSV</button>
+    <div id="csvMsg" class="msg"></div>
+  </section>
+
+  <p class="foot">Team P04 · INT335 · Lovely Professional University</p>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  const DROPS = [
+    { c:"Blue",   l:"A", zone:"Main Gate",    hex:"#1e40af", x:16, y:28 },
+    { c:"Red",    l:"B", zone:"Hostel Block", hex:"#b91c1c", x:80, y:30 },
+    { c:"Green",  l:"C", zone:"Library",      hex:"#15803d", x:50, y:70 },
+    { c:"Yellow", l:"D", zone:"Food Court",   hex:"#b45309", x:24, y:82 }
+  ];
+  const KEY = "p04-lost-campus-v3";
+  let items = [], seq = 1001, dropIdx = 0, logs = [], reports = [];
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const maskPhone = p => p.replace(/\d(?=\d{2})/g, "•");
+  const dropName = d => `${d.c} ${d.l} · ${d.zone}`;
+  const now = () => new Date().toLocaleString("en-IN", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" });
+  const setMsg = (el, text, cls) => { el.className = "msg " + (cls || ""); el.textContent = text; };
+  let toastT;
+  function toast(text) {
+    const t = $("toast"); t.textContent = text; t.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2000);
+  }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ items, seq, dropIdx, logs, reports })); } catch (e) {} }
+  function load() {
+    try { const d = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (d) { items = d.items; seq = d.seq; dropIdx = d.dropIdx; logs = d.logs || []; reports = d.reports || []; } } catch (e) {}
+  }
+  function logEvent(text) { logs.unshift({ t: now(), text }); logs = logs.slice(0, 50); }
+
+  function refresh() {
+    const n = s => items.filter(i => i.status === s).length;
+    const total = items.length, claimed = n("Claimed");
+    const pct = total ? Math.round(claimed / total * 100) : 0;
+    $("sTotal").textContent = total;
+    $("sOpen").textContent = n("Registered");
+    $("sFound").textContent = n("Found");
+    $("sClaimed").textContent = claimed;
+    $("rate").textContent = pct + "%";
+    $("barFill").style.width = pct + "%";
+    renderMap(); renderRows(); renderLog(); renderAlerts(); renderReports();
+  }
+
+  function renderMap(bounceId) {
+    const map = $("map");
+    map.innerHTML = '<div class="road h"></div><div class="road v"></div>';
+    DROPS.forEach(d => {
+      const waiting = items.filter(i => i.drop.c === d.c && i.status !== "Claimed").length;
+      const pin = document.createElement("div");
+      pin.className = "pin" + (bounceId === d.c ? " bounce" : "");
+      pin.style.left = d.x + "%"; pin.style.top = d.y + "%";
+      pin.innerHTML = `<div class="dot" style="background:${d.hex}"><span>${waiting}</span></div><div class="lbl">${esc(d.c)} ${esc(d.l)} · ${esc(d.zone)}</div>`;
+      map.appendChild(pin);
+    });
+  }
+
+  function renderRows() {
+    const q = $("search").value.trim().toLowerCase();
+    const list = items.filter(i => !q || [i.id, i.type, i.status].join(" ").toLowerCase().includes(q));
+    const tbody = $("rows"); tbody.innerHTML = "";
+    if (!list.length) { tbody.innerHTML = '<tr><td colspan="5">No records yet.</td></tr>'; return; }
+    list.forEach(i => tbody.insertAdjacentHTML("beforeend",
+      `<tr><td>${esc(i.id)}</td><td>${esc(i.type)}</td><td>${esc(maskPhone(i.phone))}</td><td>${esc(i.drop.c + " " + i.drop.l)}</td><td><span class="pill p-${esc(i.status)}">${esc(i.status)}</span></td></tr>`));
+  }
+
+  function renderLog() {
+    const ul = $("log");
+    if (!logs.length) { ul.innerHTML = '<li class="empty">No activity yet.</li>'; return; }
+    ul.innerHTML = logs.map(l => `<li><span>${esc(l.text)}</span><time>${esc(l.t)}</time></li>`).join("");
+  }
+  function renderAlerts() {
+    const ul = $("alerts");
+    const found = items.filter(i => i.status === "Found");
+    if (!found.length) { ul.innerHTML = '<li class="empty">No items waiting for collection.</li>'; return; }
+    ul.innerHTML = found.map(i => `<li><span>${esc(i.type)} (${esc(i.id)}) is at ${esc(dropName(i.drop))}</span><time>Found</time></li>`).join("");
+  }
+  function renderReports() {
+    const ul = $("reports");
+    if (!reports.length) { ul.innerHTML = '<li class="empty">No reports yet.</li>'; return; }
+    ul.innerHTML = reports.map(r => `<li><span>${esc(r.id)} · ${esc(r.type)}: ${esc(r.desc)} (${esc(r.drop)})</span><time>${esc(r.t)}</time></li>`).join("");
+  }
+  function fillDrops() {
+    $("rDrop").innerHTML = DROPS.map(d => `<option value="${esc(d.c + " " + d.l)}">${esc(dropName(d))}</option>`).join("");
+  }
+
+  // Tabs
+  document.querySelectorAll(".tabs button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+      ["desk","finder","claim","register"].forEach(t => $(t).hidden = (t !== btn.dataset.tab));
+      refresh();
+    });
+  });
+
+  // Desk
+  $("makeTag").addEventListener("click", () => {
+    const name = $("oName").value.trim(), phone = $("oPhone").value.trim(), secret = $("secret").value.trim(), type = $("gType").value;
+    if (!name || !/^\d{10}$/.test(phone) || !secret) {
+      setMsg($("deskMsg"), "Name, a 10-digit phone number and a secret detail are required.", "bad"); return;
+    }
+    const item = { id: "G-" + seq++, name, phone, secret, type, drop: DROPS[dropIdx++ % DROPS.length], status: "Registered" };
+    items.push(item); logEvent(`${item.id} registered (${item.type})`); save();
+    const code = `${item.id}|${item.type}|${item.drop.c} ${item.drop.l}`;
+    const qrEl = $("qr"); qrEl.innerHTML = "";
+    if (typeof QRCode !== "undefined") new QRCode(qrEl, { text: code, width: 138, height: 138, correctLevel: QRCode.CorrectLevel.M });
+    else qrEl.textContent = "QR unavailable offline";
+    $("stickerCode").textContent = code;
+    $("stickerDrop").textContent = "Drop at " + dropName(item.drop);
+    $("printArea").hidden = false; $("stickerBtns").hidden = false; $("makeTag").hidden = true;
+    setMsg($("deskMsg"), `${item.id} registered. Attach the sticker to the gadget.`, "ok");
+    refresh();
+  });
+  $("printBtn").addEventListener("click", () => window.print());
+  $("newBtn").addEventListener("click", () => {
+    ["oName","oPhone","secret"].forEach(id => $(id).value = "");
+    $("printArea").hidden = true; $("stickerBtns").hidden = true; $("makeTag").hidden = false;
+    setMsg($("deskMsg"), "");
+  });
+
+  // Finder
+  $("scanBtn").addEventListener("click", () => {
+    const id = $("scanIn").value.trim().split("|")[0];
+    const item = items.find(i => i.id === id);
+    if (!item) { setMsg($("finderMsg"), "This sticker is not in the system. Take the gadget to the nearest Drop Point.", "bad"); return; }
+    if (item.status === "Registered") { item.status = "Found"; logEvent(`${item.id} found and waiting at ${dropName(item.drop)}`); save(); }
+    setMsg($("finderMsg"), `Thank you. ${item.id} (${item.type}) is registered. Please drop it at ${dropName(item.drop)}.`, "ok");
+    refresh(); renderMap(item.drop.c);
+  });
+  $("reportBtn").addEventListener("click", () => {
+    const desc = $("rDesc").value.trim();
+    if (!desc) { setMsg($("reportMsg"), "Please add a short description.", "bad"); return; }
+    const r = { id: "R-" + (reports.length + 1), type: $("rType").value, desc, drop: $("rDrop").value, t: now() };
+    reports.unshift(r); logEvent(`${r.id} found item reported (${r.type})`); save();
+    $("rDesc").value = "";
+    setMsg($("reportMsg"), `Report ${r.id} saved. Thank you for helping.`, "ok");
+    refresh();
+  });
+
+  // Claim
+  $("claimBtn").addEventListener("click", () => {
+    const id = $("cId").value.trim(), secret = $("cSecret").value.trim();
+    const item = items.find(i => i.id === id);
+    if (!item || item.secret !== secret) { setMsg($("claimMsg"), "Verification failed. Check the Gadget ID and secret detail.", "bad"); return; }
+    if (item.status === "Claimed") { setMsg($("claimMsg"), "This gadget has already been claimed.", "bad"); return; }
+    item.status = "Claimed"; logEvent(`${item.id} claimed by owner`); save();
+    setMsg($("claimMsg"), `Verified. Collect ${item.id} at ${dropName(item.drop)} with a photo ID.`, "ok");
+    toast("Ownership verified");
+    refresh();
+  });
+
+  // Register tools
+  $("search").addEventListener("input", renderRows);
+  $("demoBtn").addEventListener("click", () => {
+    const demo = [
+      { name:"Demo A", phone:"9876543210", type:"Smartphone", secret:"blue case" },
+      { name:"Demo B", phone:"9123456780", type:"Power bank", secret:"sticker on side" },
+      { name:"Demo C", phone:"9988776655", type:"Earbuds",    secret:"left one scratched" }
+    ];
+    demo.forEach(d => items.push({ id:"G-" + seq++, ...d, drop: DROPS[dropIdx++ % DROPS.length], status:"Registered" }));
+    items[items.length - 2].status = "Found";
+    logEvent("Demo data loaded"); save(); toast("Demo data loaded"); refresh();
+  });
+  $("clearBtn").addEventListener("click", () => {
+    if (!confirm("Delete all records from this device?")) return;
+    items = []; seq = 1001; dropIdx = 0; logs = []; reports = []; save(); toast("All records cleared"); refresh();
+  });
+  $("csvBtn").addEventListener("click", () => {
+    const q = v => `"${String(v).replace(/"/g, '""')}"`;
+    const rows = [["ID", "Type", "Phone (masked)", "Drop Point", "Status"]]
+      .concat(items.map(i => [i.id, i.type, maskPhone(i.phone), i.drop.c + " " + i.drop.l, i.status]));
+    $("csvOut").value = rows.map(r => r.map(q).join(",")).join("\n");
+    setMsg($("csvMsg"), "CSV generated. Select the text and copy it into Excel or a .csv file.", "ok");
+  });
+
+  load(); fillDrops(); refresh();
+})();
+</script>
+</body>
+</html>
